@@ -683,13 +683,13 @@
       <div style="display:flex;gap:6px;flex-wrap:wrap" id="grid-lesson-pills"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="grid-shuffle-btn" onclick="gridShuffle()">🔀 Trộn thẻ</button><button class="btn secondary" id="grid-flip-btn" onclick="gridFlipAll()">🔄 Lật tất cả</button></div>
     </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="grid-topic-pills"></div>
+    <div style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="grid-topic-pills"></div>
     <div style="font-size:.88rem;color:var(--gray);font-family:'Baloo 2'">Đang hiển thị: <b id="grid-count">0</b> thẻ · ⭐ Đã thuộc: <b id="grid-known">0</b></div>
     <div class="fc-grid light-front" id="vocab-fc-grid"></div>
   </div>
   <div class="sub-panel card" id="v-fc"><div class="fc-wrap">
     <div class="ex-title">🃏 Flashcard trộn từ vựng Bài 11–15</div>
-    <div class="topic-pills" id="fc-topic-pills" style="justify-content:center"></div>
+    <div class="topic-pills" id="fc-topic-pills" style="display:none"></div>
     <div style="color:var(--gray);font-family:'Baloo 2'">Thẻ <span id="fc-progress">1 / 1</span> · ⭐ Đã thuộc: <span id="fc-known-count">0</span>/<span id="fc-total">0</span></div>
     <div class="flashcard" id="flashcard" onclick="flipCard()"><div class="fc-inner">
       <div class="fc-face fc-front"><span class="fc-topic-tag" id="fc-tag"></span><div class="hz hanzi" id="fc-hz"></div><div class="hint">👆 Nhấp để lật</div></div>
