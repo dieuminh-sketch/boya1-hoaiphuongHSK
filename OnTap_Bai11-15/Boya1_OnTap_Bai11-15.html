@@ -650,7 +650,7 @@
 </style></head>
 <body>
 
-<audio id="au-ls3-0" src="nghe3_doan1.wav" preload="auto"></audio><audio id="au-ls3-1" src="nghe3_doan2.wav" preload="auto"></audio>
+<audio id="au-ls3-0" src="nghe3_doan1.wav" preload="auto"></audio><audio id="au-ls3-1" src="nghe3_doan2.wav" preload="auto"></audio><audio id="au-nv1" src="nhiemvu1.mp3" preload="auto"></audio>
 <button id="present-exit-btn" onclick="togglePresent()">✕ Thoát trình chiếu</button>
 <div class="app"><div class="main">
 <div class="topbar">
@@ -683,13 +683,13 @@
       <div style="display:flex;gap:6px;flex-wrap:wrap" id="grid-lesson-pills"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="grid-shuffle-btn" onclick="gridShuffle()">🔀 Trộn thẻ</button><button class="btn secondary" id="grid-flip-btn" onclick="gridFlipAll()">🔄 Lật tất cả</button></div>
     </div>
-    <div style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="grid-topic-pills"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="grid-topic-pills"></div>
     <div style="font-size:.88rem;color:var(--gray);font-family:'Baloo 2'">Đang hiển thị: <b id="grid-count">0</b> thẻ · ⭐ Đã thuộc: <b id="grid-known">0</b></div>
     <div class="fc-grid light-front" id="vocab-fc-grid"></div>
   </div>
   <div class="sub-panel card" id="v-fc"><div class="fc-wrap">
     <div class="ex-title">🃏 Flashcard trộn từ vựng Bài 11–15</div>
-    <div class="topic-pills" id="fc-topic-pills" style="display:none"></div>
+    <div class="topic-pills" id="fc-topic-pills" style="justify-content:center"></div>
     <div style="color:var(--gray);font-family:'Baloo 2'">Thẻ <span id="fc-progress">1 / 1</span> · ⭐ Đã thuộc: <span id="fc-known-count">0</span>/<span id="fc-total">0</span></div>
     <div class="flashcard" id="flashcard" onclick="flipCard()"><div class="fc-inner">
       <div class="fc-face fc-front"><span class="fc-topic-tag" id="fc-tag"></span><div class="hz hanzi" id="fc-hz"></div><div class="hint">👆 Nhấp để lật</div></div>
@@ -1090,7 +1090,7 @@ function essayCopy(){
 /* Nhiệm vụ 1 */
 const NV1S='你们好！我是玛丽。明天是我的生日。星期六我先去商店买衣服，然后和朋友一起吃饭。我喜欢浅颜色的，不太喜欢深的。我的蛋糕要甜的，不要太酸。欢迎你们来玩儿！';
 const NV1=[['明天是什么日子？(Ngày mai là ngày gì?)',['生日'],'生日'],['星期六先去哪儿？(Thứ Bảy trước tiên đi đâu?)',['商店'],'商店'],['然后做什么？(Sau đó làm gì?)',['吃饭'],'吃饭'],['喜欢什么颜色的？(Thích màu thế nào?)',['浅'],'浅颜色的'],['蛋糕要什么口味？(Bánh kem vị gì?)',['甜'],'甜的']];
-$('tk1-box').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn" onclick="speak(NV1S)">▶ Nghe tin nhắn</button><button class="btn secondary" onclick="speak(NV1S,.65)">🐢 Nghe chậm</button><button class="btn secondary" onclick="stopSpeech()">⏹ Dừng</button><button class="btn secondary" onclick="$('nv1-s').classList.toggle('show')">📜 Xem nội dung</button></div><div class="script-box hanzi" id="nv1-s">${NV1S}</div><div class="real-doc"><div class="real-doc-head"><span>🎂 Thẻ của 玛丽</span><span>B11–15</span></div>${NV1.map((f,i)=>`<div style="margin-bottom:10px"><b>${i+1}. ${f[0]}</b><br><input class="ans-in hanzi" id="nv1-${i}" placeholder="Gõ chữ Hán…" style="max-width:320px;margin-top:4px" autocomplete="off"> <span id="nv1-r-${i}"></span></div>`).join('')}<button class="btn" onclick="nv1Check()">✅ Kiểm tra thẻ</button></div>`;addMax(NV1.length);
+$('tk1-box').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn" data-l="▶ Nghe tin nhắn" onclick="playAud('au-nv1',this)">▶ Nghe tin nhắn</button><button class="btn secondary" data-l="🐢 Nghe chậm" onclick="playAud('au-nv1',this,.75)">🐢 Nghe chậm</button><button class="btn secondary" onclick="stopSpeech()">⏹ Dừng</button><button class="btn secondary" onclick="$('nv1-s').classList.toggle('show')">📜 Xem nội dung</button></div><div class="script-box hanzi" id="nv1-s">${NV1S}</div><div class="real-doc"><div class="real-doc-head"><span>🎂 Thẻ của 玛丽</span><span>B11–15</span></div>${NV1.map((f,i)=>`<div style="margin-bottom:10px"><b>${i+1}. ${f[0]}</b><br><input class="ans-in hanzi" id="nv1-${i}" placeholder="Gõ chữ Hán…" style="max-width:320px;margin-top:4px" autocomplete="off"> <span id="nv1-r-${i}"></span></div>`).join('')}<button class="btn" onclick="nv1Check()">✅ Kiểm tra thẻ</button></div>`;addMax(NV1.length);
 function nv1Check(){NV1.forEach((f,i)=>{const inp=$('nv1-'+i),n=norm(inp.value);inp.classList.remove('ok','bad');if(n&&f[1].some(k=>n.includes(k))){inp.classList.add('ok');$('nv1-r-'+i).innerHTML=`<span class="result-ok">✔ ${f[2]}</span>`;award('nv1-'+i,1,inp,2);unlockBadge('task')}else{inp.classList.add('bad');$('nv1-r-'+i).innerHTML=`<span class="result-bad">✘ Đáp án: ${f[2]}</span>`;fail()}})}
 /* Nhiệm vụ 2 */
 $('tk2-box').innerHTML=WT+`<div class="ex-title" style="font-size:1.1rem">Bước 1 · Trả lời theo bảng dự báo</div><div id="nv2-q"></div><div class="ex-title" style="font-size:1.1rem;margin-top:16px">Bước 2 · Viết tin nhắn rủ bạn đi chơi (2–3 câu)</div><div class="checklist-grid" id="nv2-chk"></div><textarea class="ans hanzi" id="nv2-text" rows="3" oninput="nv2Check()" placeholder="Gợi ý: 星期一天气挺好的，咱们一起去……吧。"></textarea><div id="nv2-st" style="font-family:'Baloo 2';font-weight:700;color:var(--red-dark);margin-top:6px">Đã đạt: 0 / 3</div>`;
