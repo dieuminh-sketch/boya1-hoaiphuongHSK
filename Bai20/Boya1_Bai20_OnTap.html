@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boya Sơ cấp 1 - Bài 20: 看病人 - Ôn tập tương tác</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Quicksand:wght@600;700&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#D98A80;
+    --red-dark:#B35D52;
+    --red-light:#F0B8AE;
+    --accent:#E0A85C;
+    --accent-dark:#BD8636;
+    --accent-light:#F3D9A8;
+    --cream:#FBF7F1;
+    --cream-2:#F3EBDD;
+    --white:#FFFFFF;
+    --ink:#2A2622;
+    --gray:#8A8577;
+    --green:#4FAE82;
+    --green-bg:#DCF5E9;
+    --error:#C0392B;
+    --error-bg:#fbe6e3;
+    --red-bg:#fdecdf;
+    --gold:#E8B86B;
+    --gold-dark:#C4913F;
+    --purple:#9B85C9;
+    --shadow: 0 4px 14px rgba(185,133,120,0.14);
+    --shadow-pop: 0 10px 26px rgba(185,133,120,0.24);
+    --radius: 16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Be Vietnam Pro',sans-serif;
+    background:
+      radial-gradient(circle at 8% 12%, #def5ea 0%, transparent 40%),
+      radial-gradient(circle at 95% 0%, #f8dad5 0%, transparent 35%),
+      radial-gradient(circle at 90% 90%, #f6e4c0 0%, transparent 40%),
+      radial-gradient(circle at 50% 100%, #e6def2 0%, transparent 45%),
+      var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  h1,h2,h3,.font-title{font-family:'Baloo 2',sans-serif;}
+  .hanzi{font-family:'Noto Sans SC','Microsoft YaHei','PingFang SC','SimHei',sans-serif;}
+  ::selection{background:var(--gold);color:#fff;}
+
+  .app{display:flex;min-height:100vh;}
+
+  /* XP / gamification bar */
+  .xp-box{
+    background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);
+    color:#fff;border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow);
+  }
+  .xp-box .lvl-row{display:flex;justify-content:space-between;align-items:center;font-family:'Baloo 2';font-size:.85rem;margin-bottom:6px;}
+  .xp-bar-bg{width:100%;height:10px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden;}
+  .xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),#ffd76b);border-radius:8px;transition:width .5s ease;width:0%;}
+  .streak-row{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:.8rem;}
+  .streak-flame{font-size:1.1rem;}
+
+  /* Main */
+  .main{flex:1;padding:26px 34px;max-width:1050px;}
+  .topbar{
+    text-align:center;background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);
+    color:#fff;border-radius:var(--radius);padding:26px 24px 22px;margin-bottom:18px;
+    box-shadow:var(--shadow-pop);
+  }
+  .topbar-brand{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.85rem;opacity:.85;margin-bottom:6px;}
+  .topbar h2{margin:0;color:#fff;font-size:1.8rem;}
+  .topbar .desc{color:rgba(255,255,255,.85);font-size:.88rem;margin-top:8px;}
+  .topbar-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;}
+  .badge-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+  .badge-pill{
+    font-family:'Baloo 2';font-size:.78rem;background:#fff;border:2px solid var(--cream-2);
+    color:var(--gray);padding:4px 12px;border-radius:999px;transition:.2s;
+  }
+  .badge-pill.earned{background:linear-gradient(135deg,var(--gold),#ffcf6b);border-color:var(--gold-dark);color:#7a4d05;box-shadow:0 3px 8px rgba(240,169,58,.4);}
+
+  .tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+  .tab-btn{
+    font-family:'Baloo 2',sans-serif;font-weight:700;
+    background:var(--white);border:2px solid var(--cream-2);color:var(--red-dark);
+    padding:10px 20px;border-radius:999px;cursor:pointer;font-size:.95rem;transition:.18s;
+    box-shadow:0 2px 6px rgba(47,122,92,.08);
+  }
+  .tab-btn.active{background:linear-gradient(135deg,var(--red),var(--red-light));color:#fff;border-color:var(--red);transform:translateY(-2px);box-shadow:var(--shadow-pop);}
+  .tab-btn:hover:not(.active){border-color:var(--red-light);transform:translateY(-1px);}
+
+  .panel{display:none;animation:fade .3s;}
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.06);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(0) scale(.6);}20%{opacity:1;transform:translateY(-10px) scale(1.1);}100%{opacity:0;transform:translateY(-46px) scale(1);}}
+
+  .card{
+    background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:20px;margin-bottom:18px;border:2px solid transparent;transition:.2s;
+  }
+  .card:hover{box-shadow:var(--shadow-pop);}
+
+  /* Bài khoá / hội thoại */
+  .dialogue-group{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:18px;}
+  .dialogue-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .dialogue-title{font-family:'Baloo 2',sans-serif;color:var(--red-dark);font-size:1.05rem;}
+  .dlg-line{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;}
+  .dlg-line:last-child{margin-bottom:0;}
+  .dlg-avatar-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:58px;}
+  .dlg-avatar{
+    width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:1.5rem;background:var(--cream-2);border:3px solid var(--red-light);box-shadow:var(--shadow);
+  }
+  .dlg-who{text-align:center;font-size:.66rem;color:var(--gray);margin-top:4px;line-height:1.2;}
+  .dlg-who .hz-mini{font-size:.72rem;font-weight:700;color:var(--red-dark);}
+  .dlg-bubble{
+    position:relative;background:#fff;border:2px solid var(--red);border-radius:14px;
+    padding:10px 40px 10px 16px;flex:1;box-shadow:0 2px 6px rgba(0,0,0,.06);min-width:0;
+  }
+  .dlg-bubble::before{content:'';position:absolute;left:-10px;top:16px;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:10px solid var(--red);}
+  .dlg-bubble::after{content:'';position:absolute;left:-7px;top:16px;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-right:8px solid #fff;}
+  .dlg-py{font-size:.85rem;color:var(--accent-dark);font-weight:700;margin-bottom:3px;letter-spacing:.2px;}
+  .dlg-hz{font-size:1.5rem;font-weight:700;line-height:1.3;}
+  .dlg-bubble .btn-speak{position:absolute;top:8px;right:8px;width:30px;height:30px;font-size:.85rem;}
+  .btn-play-all{margin-left:auto;}
+
+
+  /* Mục tiêu bài học */
+  .goals-card{
+    background:var(--white);border:2px solid var(--red-light);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px 22px;margin-bottom:18px;
+  }
+  .goals-head{
+    font-family:'Baloo 2',sans-serif;font-weight:700;color:var(--red);font-size:1.1rem;
+    display:flex;align-items:center;gap:6px;margin-bottom:14px;
+  }
+  .goal-item{
+    display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;cursor:pointer;
+    font-size:.92rem;line-height:1.6;color:var(--ink);
+  }
+  .goal-item:last-child{margin-bottom:0;}
+  .goal-item input[type="checkbox"]{
+    appearance:none;-webkit-appearance:none;flex-shrink:0;width:20px;height:20px;margin-top:2px;
+    border:2px solid var(--red);border-radius:5px;cursor:pointer;position:relative;background:#fff;
+  }
+  .goal-item input[type="checkbox"]:checked{background:var(--red);}
+  .goal-item input[type="checkbox"]:checked::after{
+    content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:.85rem;font-weight:700;
+  }
+  .goal-item .hanzi{color:var(--red-dark);font-weight:700;margin-right:4px;}
+
+  /* Ngữ pháp */
+  .grammar-point{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:18px;border-left:6px solid var(--red);}
+  .grammar-point .gp-title{font-family:'Baloo 2',sans-serif;color:var(--red-dark);font-size:1.1rem;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+  .grammar-point .gp-title .gp-num{background:var(--red);color:#fff;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+  .grammar-point .gp-key{color:var(--ink);font-size:.98rem;margin:10px 0 14px;padding:10px 14px;background:var(--cream-2);border-radius:10px;}
+  .gp-form{margin-bottom:12px;}
+  .gp-form .gp-label{font-family:'Baloo 2';font-weight:700;color:var(--accent-dark);font-size:.88rem;margin-bottom:6px;}
+  .gp-ex-list{margin:0;padding:0;list-style:none;}
+  .gp-ex-list li{display:flex;align-items:baseline;gap:10px;padding:6px 0;font-size:.98rem;border-bottom:1px dashed var(--cream-2);}
+  .gp-ex-list li:last-child{border-bottom:none;}
+  .gp-ex-num{color:var(--gray);font-size:.82rem;flex-shrink:0;width:18px;}
+  .gp-ex-hz{font-weight:700;color:var(--ink);}
+  .gp-ex-py{color:var(--accent-dark);font-size:.82rem;}
+  .gp-ex-arrow{color:var(--gray);margin:0 4px;}
+  .gp-note{margin-top:10px;font-size:.85rem;color:var(--gray);background:var(--green-bg);border-left:4px solid var(--green);padding:8px 12px;border-radius:8px;}
+
+  table.vocab{width:100%;border-collapse:collapse;}
+  table.vocab th{
+    text-align:left;font-family:'Baloo 2',sans-serif;background:var(--cream-2);color:var(--red-dark);
+    padding:10px;font-size:.85rem;
+  }
+  table.vocab.hide-py td.pinyin{visibility:hidden;}
+  #dialogue-container.hide-py .dlg-py{visibility:hidden;}
+  table.vocab td{padding:10px;border-bottom:1px solid var(--cream-2);vertical-align:middle;font-size:.92rem;}
+  table.vocab tr{transition:.15s;}
+  table.vocab tr:hover{background:#fdf3ef;transform:scale(1.005);}
+  .hz{font-size:1.4rem;font-weight:700;}
+  table.vocab .hz{font-size:2.1rem;color:var(--red-dark);letter-spacing:.5px;}
+  table.vocab td:nth-child(2){width:1%;white-space:nowrap;}
+  .pinyin{color:var(--accent-dark);font-weight:700;}
+  .pos{display:inline-block;background:var(--cream-2);color:var(--gray);font-size:.7rem;padding:2px 8px;border-radius:8px;}
+  .btn-speak{
+    border:none;background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;width:34px;height:34px;border-radius:50%;
+    cursor:pointer;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;transition:.15s;
+    box-shadow:0 2px 6px rgba(193,80,63,.35);
+  }
+  .btn-speak:hover{transform:scale(1.15) rotate(-6deg);}
+  .btn-speak:active{transform:scale(.92);}
+
+  /* Flashcards */
+  .fc-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;position:relative;}
+  .fc-progress{color:var(--gray);font-size:.85rem;font-family:'Baloo 2';}
+  .fc-stars{font-size:.85rem;color:var(--gold-dark);}
+  .flashcard{
+    width:320px;height:220px;perspective:1200px;cursor:pointer;
+  }
+  .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;}
+  .flashcard.flipped .fc-inner{transform:rotateY(180deg);}
+  .fc-face{
+    position:absolute;inset:0;border-radius:20px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;backface-visibility:hidden;
+    box-shadow:var(--shadow-pop);padding:14px;text-align:center;
+  }
+  .fc-front{background:linear-gradient(150deg,var(--red) 0%,var(--red-light) 60%,var(--accent-light) 100%);color:#fff;}
+  .fc-front .hz{font-size:2.6rem;text-shadow:0 3px 8px rgba(0,0,0,.2);}
+  .fc-front .hint{position:absolute;bottom:14px;font-size:.72rem;opacity:.75;}
+  .fc-back{background:var(--white);transform:rotateY(180deg);border:3px solid var(--gold);}
+  .fc-back .pinyin{font-size:1.35rem;}
+  .fc-back .mean{margin-top:6px;font-size:1.05rem;}
+  .fc-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .btn{
+    font-family:'Baloo 2',sans-serif;font-weight:700;border:none;border-radius:12px;
+    padding:10px 20px;cursor:pointer;font-size:.9rem;background:linear-gradient(135deg,var(--red),var(--red-light));
+    color:#fff;box-shadow:0 3px 0 var(--red-dark);transition:.12s;
+  }
+  .btn.secondary{background:var(--cream-2);color:var(--red-dark);box-shadow:0 3px 0 #d8c3a5;}
+  .btn.gold{background:linear-gradient(135deg,var(--gold),#ffcf6b);color:#7a4d05;box-shadow:0 3px 0 var(--gold-dark);}
+  .btn:hover{filter:brightness(1.06);transform:translateY(-1px);}
+  .btn:active{transform:translateY(2px);box-shadow:none;}
+
+  /* Exercises */
+  .ex-block{margin-bottom:26px;}
+  .ex-title{font-family:'Baloo 2',sans-serif;color:var(--red);font-size:1.05rem;margin-bottom:4px;}
+  .ex-sub{color:var(--gray);font-size:.82rem;margin-bottom:12px;}
+  .fill-line{margin-bottom:12px;font-size:1rem;line-height:1.8;}
+  select.blank{
+    font-family:'Be Vietnam Pro';font-size:.95rem;padding:5px 10px;border:2px solid var(--red-light);
+    border-radius:10px;background:#fff;color:var(--red-dark);font-weight:700;cursor:pointer;
+  }
+  select.blank.ok{border-color:var(--green);background:var(--green-bg);animation:pop .3s;}
+  select.blank.bad{border-color:var(--error);background:var(--error-bg);animation:shake .3s;}
+  .order-item{
+    display:inline-block;background:linear-gradient(135deg,#fff,var(--cream-2));border:2px solid #e9d7bd;
+    padding:7px 14px;margin:4px;border-radius:10px;cursor:pointer;font-size:1.15rem;user-select:none;
+    box-shadow:0 2px 4px rgba(0,0,0,.06);transition:.12s;
+  }
+  .order-item:hover{transform:translateY(-2px);box-shadow:0 4px 8px rgba(0,0,0,.1);}
+  .order-item.chosen{background:linear-gradient(135deg,var(--red),var(--red-light));color:#fff;border-color:var(--red-dark);}
+  .order-zone{min-height:50px;border:2px dashed var(--red-light);border-radius:12px;padding:8px;margin-bottom:8px;background:#fffaf3;transition:.2s;}
+  .order-zone.ok{border-style:solid;border-color:var(--green);background:var(--green-bg);animation:pop .35s;}
+  .order-zone.bad{border-style:solid;border-color:var(--error);background:var(--error-bg);animation:shake .35s;}
+  .order-bank{min-height:50px;border-radius:12px;padding:8px;margin-bottom:8px;}
+  textarea.ans{
+    width:100%;min-height:56px;border:2px solid var(--cream-2);border-radius:12px;padding:10px;
+    font-family:'Be Vietnam Pro';font-size:.95rem;resize:vertical;transition:.15s;
+  }
+  textarea.ans:focus{outline:none;border-color:var(--red-light);box-shadow:0 0 0 3px rgba(47,122,92,.15);}
+  .reveal-box{
+    margin-top:8px;background:var(--green-bg);border-left:4px solid var(--green);padding:10px 14px;
+    border-radius:10px;display:none;font-size:.92rem;
+  }
+  .reveal-box.show{display:block;animation:fade .3s;}
+  .self-grade{display:none;gap:6px;margin-top:6px;}
+  .self-grade.show{display:inline-flex;}
+  .btn-mini{
+    font-family:'Baloo 2';font-weight:700;border:none;border-radius:8px;padding:5px 12px;
+    cursor:pointer;font-size:.8rem;
+  }
+  .btn-mini.yes{background:var(--green-bg);color:var(--green);}
+  .btn-mini.no{background:var(--error-bg);color:var(--error);}
+  .btn-check{margin-right:8px;}
+  .result-ok{color:var(--green);font-weight:700;}
+  .result-bad{color:var(--error);font-weight:700;}
+  .score-box{
+    background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;padding:10px 18px;border-radius:14px;
+    font-family:'Baloo 2';font-weight:700;display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;
+    box-shadow:0 10px 26px rgba(193,80,63,.25);
+  }
+  .score-box .star{color:var(--gold);}
+
+  /* Nghe - trắc nghiệm */
+  .listen-item{margin-bottom:20px;padding-bottom:18px;border-bottom:1px dashed var(--cream-2);}
+  .listen-item:last-child{border-bottom:none;margin-bottom:0;}
+  .listen-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .listen-num{font-family:'Baloo 2';font-weight:700;color:var(--red-dark);font-size:.95rem;}
+  .btn-listen{
+    border:none;background:linear-gradient(135deg,var(--red),var(--red-light));color:#fff;
+    width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:1.15rem;
+    display:inline-flex;align-items:center;justify-content:center;transition:.15s;
+    box-shadow:0 3px 8px rgba(185,133,120,.35);flex-shrink:0;
+  }
+  .btn-listen:hover{transform:scale(1.1);}
+  .btn-listen:active{transform:scale(.92);}
+  .mc-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+  .mc-opt{
+    font-family:'Be Vietnam Pro';background:#fff;border:2px solid var(--cream-2);border-radius:12px;
+    padding:12px 10px;cursor:pointer;text-align:center;transition:.15s;font-size:1.3rem;
+  }
+  .mc-opt:hover:not(:disabled){border-color:var(--red-light);transform:translateY(-2px);}
+  .mc-opt:disabled{cursor:default;}
+  .mc-opt.ok{border-color:var(--green);background:var(--green-bg);color:var(--green);animation:pop .3s;}
+  .mc-opt.bad{border-color:var(--error);background:var(--error-bg);color:var(--error);animation:shake .3s;}
+  .mc-opt.dim{opacity:.5;}
+  .mc-opt .mc-py{display:block;font-size:.72rem;color:var(--gray);font-weight:400;margin-top:2px;}
+
+  /* Hanzi tab */
+  .hz-picker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .hz-chip{
+    font-size:1.3rem;padding:6px 14px;border-radius:10px;background:var(--cream-2);
+    cursor:pointer;border:2px solid transparent;
+  }
+  .hz-chip.active{background:var(--red);color:#fff;}
+  .hz-stage{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;}
+  #hanzi-target{
+    background-color:#fff;border-radius:14px;box-shadow:var(--shadow);
+    border:2px solid var(--red-light);overflow:hidden;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cline x1='100' y1='0' x2='100' y2='200' stroke='%23F0B8AE' stroke-width='1.5' stroke-dasharray='6,6'/%3E%3Cline x1='0' y1='100' x2='200' y2='100' stroke='%23F0B8AE' stroke-width='1.5' stroke-dasharray='6,6'/%3E%3Cline x1='0' y1='0' x2='200' y2='200' stroke='%23F0B8AE' stroke-width='1' stroke-dasharray='4,5'/%3E%3Cline x1='200' y1='0' x2='0' y2='200' stroke='%23F0B8AE' stroke-width='1' stroke-dasharray='4,5'/%3E%3C/svg%3E");
+    background-size:100% 100%;background-repeat:no-repeat;
+  }
+  .hz-info{flex:1;min-width:220px;}
+  .hz-info .row{margin-bottom:10px;}
+  .hz-info .label{font-size:.75rem;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;}
+  .hz-info .val{font-size:1rem;}
+  .hz-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;}
+
+  .locked-msg{color:var(--gray);font-style:italic;padding:30px;text-align:center;}
+  .mobile-bar{display:none;}
+
+  /* Gamification overlay */
+  #confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:999;}
+  .float-pts{
+    position:fixed;font-family:'Baloo 2';font-weight:800;font-size:1.3rem;color:var(--gold-dark);
+    pointer-events:none;z-index:1000;animation:floatUp 1s ease-out forwards;text-shadow:0 2px 4px rgba(0,0,0,.15);
+  }
+  .toast{
+    position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-20px);
+    background:linear-gradient(135deg,var(--red),var(--red-light));color:#fff;
+    font-family:'Baloo 2';font-weight:700;padding:12px 24px;border-radius:14px;
+    box-shadow:0 8px 20px rgba(47,122,92,.35);z-index:1001;opacity:0;transition:.35s;font-size:.95rem;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.gold{background:linear-gradient(135deg,var(--gold),#ffcf6b);color:#7a4d05;}
+
+  @media(max-width:800px){
+    .mobile-bar{
+      display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:300;background:var(--cream);
+      padding:10px 14px;border-bottom:2px solid var(--cream-2);margin:-18px -18px 14px;
+    }
+    .mobile-bar .icon-btn{
+      background:var(--red);color:#fff;border:none;border-radius:10px;
+      width:42px;height:42px;font-size:1.2rem;display:flex;align-items:center;justify-content:center;
+    }
+    .app{flex-direction:column;}
+    .main{padding:18px;}
+    .topbar h2{font-size:1.25rem;}
+    .tabs{
+      flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
+      padding-bottom:4px;margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px;
+    }
+    .tab-btn{flex-shrink:0;padding:10px 16px;min-height:44px;}
+    .dialogue-group{padding:14px;}
+    .dlg-avatar-wrap{width:46px;}
+    .dlg-avatar{width:40px;height:40px;font-size:1.15rem;}
+    .dlg-who{font-size:.6rem;}
+    .dlg-hz{font-size:1.2rem;}
+    .dlg-bubble{padding:8px 34px 8px 12px;}
+
+    .btn, .btn-speak, .btn-mini, .order-item, select.blank{min-height:42px;}
+    .btn-speak{width:40px;height:40px;}
+    .order-item{padding:10px 15px;font-size:1.2rem;}
+    table.vocab thead{display:none;}
+    table.vocab, table.vocab tbody, table.vocab tr, table.vocab td{display:block;width:100%;}
+    table.vocab tr{
+      background:#fff;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.06);
+      margin-bottom:10px;padding:10px 12px;border-bottom:none;position:relative;
+    }
+    table.vocab td{border:none;padding:3px 0;}
+    table.vocab td:first-child{position:absolute;top:10px;right:10px;padding:0;}
+    table.vocab td:nth-child(2){font-size:2rem;padding-right:50px;width:auto;}
+    table.vocab td:nth-child(4){font-size:.88rem;color:var(--gray);}
+    .flashcard{width:100%;max-width:320px;height:200px;}
+    .hz-stage{flex-direction:column;align-items:center;}
+    #hanzi-target{width:220px !important;height:220px !important;}
+    .hz-picker{justify-content:center;}
+  }
+
+  /* Chế độ trình chiếu (giáo viên) — phóng to toàn bộ nội dung cho máy chiếu */
+  body.present .main{zoom:1.35;}
+  body.present .mobile-bar{display:none;}
+  body.present .topbar{display:none;}
+  body.present .goals-card{display:none;}
+  body.present .xp-box{background:none;box-shadow:none;padding:0;margin-bottom:14px;color:var(--ink);}
+  body.present .xp-box .lvl-row,
+  body.present .xp-box .xp-bar-bg{display:none;}
+  body.present .xp-box .streak-row{
+    justify-content:center;font-family:'Baloo 2';font-weight:700;font-size:1.15rem;
+    color:var(--red-dark);margin-top:0;
+  }
+  #present-exit-btn{
+    display:none;position:fixed;top:14px;right:14px;z-index:2000;
+    font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.85rem;
+    background:var(--red-dark);color:#fff;border:none;border-radius:999px;
+    padding:10px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);
+  }
+  #present-exit-btn:hover{filter:brightness(1.1);}
+  body.present #present-exit-btn{display:block;}
+  .present-toggle{
+    font-family:'Baloo 2';font-weight:700;background:var(--white);border:2px solid var(--cream-2);
+    color:var(--red-dark);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:.85rem;
+    display:inline-flex;align-items:center;gap:6px;transition:.15s;
+  }
+  .present-toggle.active{background:var(--red);color:#fff;border-color:var(--red);}
+  .ex-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+  .q{margin:0 0 18px;padding-bottom:14px;border-bottom:1px dashed var(--cream-2);line-height:1.9;font-size:1.1rem;}
+  .q .mc-options{max-width:420px;margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));}
+  .passage{background:var(--cream);border-radius:12px;padding:6px 18px;margin:12px 0 18px;line-height:2;font-size:1.15rem;}
+  .passage p{text-indent:2em;}
+  .dlg-vi{font-size:.85rem;color:var(--gray);margin-top:2px;}
+  .hide-vi .dlg-vi{visibility:hidden;}
+  summary.goals-head{cursor:pointer;list-style:none;margin:0;flex-wrap:wrap;}
+  summary.goals-head::-webkit-details-marker{display:none;}
+  details[open] summary.goals-head{margin-bottom:14px;}
+  .goals-btn{margin-left:auto;font-size:.82rem;background:var(--cream-2);padding:4px 14px;border-radius:999px;}
+  .goals-btn::after{content:'▼ Xem';}
+  details[open] .goals-btn::after{content:'▲ Đóng';}
+  .fc-wrap[hidden]{display:none;}
+  #ty-input.ok{color:var(--green);border-color:var(--green)!important;background:var(--green-bg);}
+  #ty-input.bad{color:var(--error);border-color:var(--error)!important;background:var(--error-bg);}
+</style>
+</head>
+<body>
+<audio id="audio-tuvung" src="tuvung20.mp3" preload="auto"></audio>
+<audio id="audio-baikhoa" src="baikhoa20.mp3" preload="metadata"></audio>
+<button id="present-exit-btn" onclick="togglePresent()" aria-label="Thoát chế độ trình chiếu">✕ Thoát trình chiếu</button>
+<div class="app">
+  <div class="main">
+    <div class="mobile-bar">
+      <strong style="font-family:'Baloo 2';color:var(--red);">HoaiphuongHSK · Boya SC1 · Bài 20</strong>
+      <button class="icon-btn" id="present-toggle-mobile" aria-label="Chế độ trình chiếu">🖥</button>
+    </div>
+    <div class="topbar">
+      <div class="topbar-brand">🐼 HoaiphuongHSK · Boya Chinese Sơ cấp 1</div>
+      <h2>Bài 20 · 看病人 (Đi thăm người bệnh)</h2>
+      <div class="desc">David đến bệnh viện thăm Mary · 别 · tính từ + 死了</div>
+      <div class="topbar-actions">
+        <button class="present-toggle" id="present-toggle-desktop">🖥 Chế độ trình chiếu</button>
+        
+      </div>
+    </div>
+
+    <details class="goals-card">
+      <summary class="goals-head">🎯 <span class="hanzi">目标</span> Mục tiêu <span class="goals-btn"></span></summary>
+<label class="goal-item"><input type="checkbox"><span><span class="hanzi">掌握用“别”表示劝阻。</span>Dùng “别” để khuyên ai đừng làm gì.</span></label>
+<label class="goal-item"><input type="checkbox"><span><span class="hanzi">掌握“adj. + 死了”。</span>Dùng “tính từ + 死了” để nhấn mạnh mức độ.</span></label>
+<label class="goal-item"><input type="checkbox"><span><span class="hanzi">能用汉语看望病人。</span>Hỏi thăm người bệnh bằng tiếng Trung.</span></label>
+    </details>
+
+    <div class="xp-box" style="margin-bottom:18px;">
+      <div class="lvl-row"><span id="lvl-label">Cấp 1 🌱</span><span id="xp-label">0 XP</span></div>
+      <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar"></div></div>
+      <div class="streak-row"><span class="streak-flame">🔥</span><span id="streak-label">Chuỗi đúng: 0</span></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="vocab">📖 Từ vựng</button>
+      <button class="tab-btn" data-tab="flash">🃏 Flashcard</button>
+      <button class="tab-btn" data-tab="dialogue">💬 Bài khoá</button>
+      <button class="tab-btn" data-tab="grammar">📐 Ngữ pháp</button>
+      <button class="tab-btn" data-tab="write">📝 Bài tập</button>
+      <button class="tab-btn" data-tab="hanzi">字 Chữ Hán</button>
+    </div>
+
+    <!-- ================= TAB TỪ VỰNG ================= -->
+    <div class="panel active" id="panel-vocab">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+        <button class="btn secondary" id="vocab-py-toggle" onclick="toggleVocabPinyin()">🙈 Ẩn phiên âm</button>
+      </div>
+      <div class="card">
+        <table class="vocab">
+          <thead><tr><th></th><th>Chữ Hán</th><th>Pinyin</th><th>Từ loại</th><th>Nghĩa</th></tr></thead>
+          <tbody id="vocab-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="ex-title" style="margin-bottom:10px;">专有名词 · Danh từ riêng</div>
+        <table class="vocab">
+          <thead><tr><th></th><th>Chữ Hán</th><th>Pinyin</th><th>Nghĩa</th></tr></thead>
+          <tbody id="proper-noun-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================= TAB BÀI KHOÁ (HỘI THOẠI) ================= -->
+    <div class="panel" id="panel-dialogue">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+        <button class="btn secondary" id="dialogue-py-toggle" onclick="toggleDialoguePinyin()">🙈 Ẩn phiên âm</button>
+      </div>
+      <div id="dialogue-container"></div>
+    </div>
+
+    <!-- ================= TAB NGỮ PHÁP ================= -->
+    <div class="panel" id="panel-grammar">
+      <div id="grammar-container"></div>
+    </div>
+
+    <!-- ================= TAB FLASHCARD ================= -->
+    <div class="panel" id="panel-flash">
+      <div class="fc-controls" style="margin-bottom:14px;">
+        <button class="btn" id="sub-fc" onclick="fcMode(false)">🃏 Lật thẻ</button>
+        <button class="btn secondary" id="sub-type" onclick="fcMode(true)">⌨️ Nhìn tiếng Việt, gõ tiếng Trung</button>
+      </div>
+      <div class="card fc-wrap" id="type-box" hidden>
+        <div class="fc-progress" id="ty-progress"></div>
+        <div id="ty-mean" style="font-family:'Baloo 2';font-size:1.6rem;font-weight:700;color:var(--red-dark);text-align:center;"></div>
+        <input id="ty-input" class="hanzi" autocomplete="off" placeholder="Gõ chữ Hán…" style="width:min(100%,320px);font-size:1.6rem;text-align:center;padding:10px;border:2px solid var(--red-light);border-radius:12px;">
+        <div id="ty-result" style="min-height:2em;text-align:center;font-size:1.1rem;"></div>
+        <div class="fc-controls">
+          <button class="btn gold" onclick="tyCheck()">✅ Kiểm tra</button>
+          <button class="btn secondary" onclick="tyShow()">👁 Đáp án</button>
+          <button class="btn" onclick="tyNext()">Sau ▶</button>
+          <button class="btn secondary" onclick="tyShuffle()">🔀 Trộn từ</button>
+        </div>
+        <div class="fc-stars">⭐ Gõ đúng: <span id="ty-score">0</span></div>
+      </div>
+      <div class="card fc-wrap" id="fc-box">
+        <div class="fc-progress" id="fc-progress">1 / 23</div>
+        <div class="fc-stars">⭐ Đã thuộc: <span id="fc-known-count">0</span>/<span id="fc-total">23</span></div>
+        <div class="flashcard" id="flashcard">
+          <div class="fc-inner">
+            <div class="fc-face fc-front"><div class="hz" id="fc-hz"></div><div class="hint">👆 Nhấp để lật thẻ</div></div>
+            <div class="fc-face fc-back">
+              <div class="pinyin" id="fc-pinyin"></div>
+              <div class="mean" id="fc-mean"></div>
+            </div>
+          </div>
+        </div>
+        <div class="fc-controls">
+          <button class="btn secondary" onclick="fcPrev()">◀ Trước</button>
+          <button class="btn secondary" onclick="flipCard()">🔄 Lật thẻ</button>
+          <button class="btn" onclick="fcNext()">Sau ▶</button>
+        </div>
+        <div class="fc-controls">
+          <button class="btn gold" onclick="fcKnown(true)">✅ Đã thuộc</button>
+          <button class="btn secondary" onclick="fcKnown(false)">🔁 Ôn lại</button>
+          <button class="btn secondary" onclick="fcShuffle()">🔀 Trộn thẻ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TAB LUYỆN VIẾT CÂU ================= -->
+    <div class="panel" id="panel-write">
+<div class="score-box"><span class="star">⭐</span> Điểm: <span id="total-score">0</span> / <span id="total-max">0</span></div>
+<div class="ex-nav"><button class="btn" data-p="1">Bài 1 · Chọn vị trí</button><button class="btn secondary" data-p="2">Bài 2 · Dịch câu</button><button class="btn secondary" data-p="3">Bài 3 · Đúng / Sai</button><button class="btn secondary" data-p="4">Bài 4 · Đọc hiểu</button></div>
+<div class="card ex-part" id="p1"><div class="ex-title">Bài 1 · Chọn vị trí đúng cho từ trong ngoặc</div></div>
+<div class="card ex-part" id="p2" hidden><div class="ex-title">Bài 2 · Dịch sang tiếng Trung</div><div class="ex-sub">Tự dịch, xem đáp án rồi tự chấm.</div></div>
+<div class="card ex-part" id="p3" hidden><div class="ex-title">Bài 3 · Đọc và phán đoán đúng sai</div></div>
+<div class="card ex-part" id="p4" hidden><div class="ex-title">Bài 4 · Đọc đoạn văn</div>
+<div class="gp-note">📌 <b>Từ mới:</b> <span class="hanzi">着急</span> zháojí: lo lắng · <span class="hanzi">难过</span> nánguò: buồn · <span class="hanzi">运动</span> yùndòng: thể thao, vận động · <span class="hanzi">太极拳班</span> tàijíquán bān: lớp Thái cực quyền</div>
+<div class="passage hanzi"><p>我跟大卫住在一起。我们住在北京大学留学生宿舍的502号房间。大卫每天都早起锻炼身体，所以他的身体一直很好，不生病，也不用去医院看病。他每天还喝很多水，吃很多蔬菜。可我呢！我喜欢睡懒觉，每天都晚睡晚起，有时夜里两三点才上床睡觉，我的身体当然不好了。上个月我住院了，住了好几天病也不能好起来，医生说我还要再住几天。我很着急，也很难过，不知道怎么办。我问医生，为什么我一直生病呢？医生说那是因为我不常锻炼身体，喝的东西都是对身体不好的饮料。对啊！我不喜欢游泳、跑步，跳舞也不喜欢，每天都是喝啤酒、咖啡、可乐。以前我觉得那些运动很无聊，所以说什么我都不去运动。可现在我知道了，如果不喜欢那些运动可以找别的运动。只有天天锻炼身体我的身体才能好起来。“我以后也不喝那些对身体不好的饮料了，我每天会多吃蔬菜、多喝白水。”今天我开始上太极拳班。我觉得太极拳太有意思了。太极拳老师说，如果我每天能打一个小时太极拳，我的身体一定能好起来的。</p></div></div>
+</div>
+
+    <!-- ================= TAB CHỮ HÁN ================= -->
+    <div class="panel" id="panel-hanzi">
+      <div class="card">
+        <div class="hz-picker" id="hz-picker"></div>
+        <div class="hz-stage">
+          <div>
+            <div id="hanzi-target" style="width:260px;height:260px;"></div>
+            <div class="hz-actions">
+              <button class="btn secondary" onclick="hzAnimate()">▶ Xem thứ tự nét</button>
+              <button class="btn secondary" onclick="hzQuiz()">✍️ Tự viết (đố nét)</button>
+              <button class="btn secondary" onclick="hzOutline()">🖊 Tô nét mờ</button>
+            </div>
+          </div>
+          <div class="hz-info">
+            <div class="row"><div class="label">Pinyin</div><div class="val" id="hz-pinyin"></div></div>
+            <div class="row"><div class="label">Bộ thủ</div><div class="val" id="hz-radical"></div></div>
+            <div class="row"><div class="label">Số nét</div><div class="val" id="hz-strokes"></div></div>
+            <div class="row"><div class="label">Nghĩa</div><div class="val" id="hz-mean"></div></div>
+            <div class="row"><div class="label">Mẹo nhớ</div><div class="val" id="hz-tip"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<canvas id="confetti-canvas"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== DỮ LIỆU BÀI 20 ===== */
+const VOCAB=[{"hz": "看", "py": "kàn", "pos": "đgt.", "mean": "xem; thăm"}, {"hz": "别客气", "py": "bié kèqi", "pos": "", "mean": "đừng khách sáo"}, {"hz": "别", "py": "bié", "pos": "phó.", "mean": "đừng"}, {"hz": "无聊", "py": "wúliáo", "pos": "tt.", "mean": "buồn chán"}, {"hz": "医院", "py": "yīyuàn", "pos": "dt.", "mean": "bệnh viện"}, {"hz": "做梦", "py": "zuò mèng", "pos": "", "mean": "nằm mơ"}, {"hz": "幸福", "py": "xìngfú", "pos": "tt.", "mean": "hạnh phúc"}, {"hz": "背", "py": "bèi", "pos": "đgt.", "mean": "học thuộc lòng"}, {"hz": "生词", "py": "shēngcí", "pos": "dt.", "mean": "từ mới"}, {"hz": "考试", "py": "kǎoshì", "pos": "đgt.", "mean": "thi, kiểm tra"}, {"hz": "累", "py": "lèi", "pos": "tt.", "mean": "mệt"}, {"hz": "死", "py": "sǐ", "pos": "đgt./tt.", "mean": "chết; đến chết (chỉ mức độ)"}, {"hz": "住", "py": "zhù", "pos": "đgt.", "mean": "ở, sống (tại đâu)"}, {"hz": "问", "py": "wèn", "pos": "đgt.", "mean": "hỏi"}, {"hz": "医生", "py": "yīshēng", "pos": "dt.", "mean": "bác sĩ"}, {"hz": "同意", "py": "tóngyì", "pos": "đgt.", "mean": "đồng ý"}, {"hz": "对了", "py": "duì le", "pos": "", "mean": "à đúng rồi"}, {"hz": "炒", "py": "chǎo", "pos": "đgt.", "mean": "xào"}, {"hz": "菜", "py": "cài", "pos": "dt.", "mean": "rau; món ăn"}, {"hz": "面条儿", "py": "miàntiáor", "pos": "dt.", "mean": "mì sợi"}, {"hz": "病人", "py": "bìngrén", "pos": "dt.", "mean": "người bệnh"}, {"hz": "身体", "py": "shēntǐ", "pos": "dt.", "mean": "cơ thể, sức khoẻ"}, {"hz": "药", "py": "yào", "pos": "dt.", "mean": "thuốc"}];
+const PROPER_NOUNS=[{"hz": "麦当劳", "py": "Màidāngláo", "mean": "McDonald's"}];
+const HANZI_LIST=[{"char": "大", "py": "dà", "mean": "to, lớn", "tip": "người dang rộng tay chân", "radical": "大", "strokes": 3}, {"char": "卫", "py": "wèi", "mean": "bảo vệ; phiên âm tên", "tip": "大卫: David", "radical": "乛", "strokes": 3}, {"char": "玛", "py": "mǎ", "mean": "phiên âm tên", "tip": "王 + 马 (mǎ gợi âm)", "radical": "王", "strokes": 7}, {"char": "丽", "py": "lì", "mean": "đẹp", "tip": "玛丽: Mary; 美丽: mỹ lệ", "radical": "丶", "strokes": 7}, {"char": "怎", "py": "zěn", "mean": "thế nào", "tip": "乍 trên, 心 dưới", "radical": "心", "strokes": 9}, {"char": "么", "py": "me", "mean": "(trong 怎么, 什么)", "tip": "3 nét, đọc nhẹ", "radical": "丿", "strokes": 3}, {"char": "样", "py": "yàng", "mean": "kiểu, dạng", "tip": "木 + 羊 (yáng gợi âm)", "radical": "木", "strokes": 10}, {"char": "现", "py": "xiàn", "mean": "hiện tại", "tip": "王 + 见 (jiàn gợi âm)", "radical": "王", "strokes": 8}, {"char": "在", "py": "zài", "mean": "ở; đang", "tip": "có 土: đứng trên đất", "radical": "土", "strokes": 6}, {"char": "好", "py": "hǎo", "mean": "tốt, khoẻ", "tip": "女 + 子", "radical": "女", "strokes": 6}, {"char": "一", "py": "yī", "mean": "một", "tip": "một nét ngang", "radical": "一", "strokes": 1}, {"char": "点", "py": "diǎn", "mean": "chút; giờ", "tip": "占 trên 4 chấm lửa", "radical": "灬", "strokes": 9}, {"char": "儿", "py": "ér", "mean": "hậu tố “r”; con", "tip": "hai nét như đôi chân", "radical": "儿", "strokes": 2}, {"char": "了", "py": "le", "mean": "trợ từ", "tip": "2 nét", "radical": "亅", "strokes": 2}, {"char": "吗", "py": "ma", "mean": "trợ từ hỏi", "tip": "口 + 马", "radical": "口", "strokes": 6}, {"char": "谢", "py": "xiè", "mean": "cảm ơn", "tip": "lời nói 讠+ 射", "radical": "讠", "strokes": 12}, {"char": "你", "py": "nǐ", "mean": "bạn", "tip": "người 亻+ 尔", "radical": "亻", "strokes": 7}, {"char": "来", "py": "lái", "mean": "đến", "tip": "米 bớt nét dễ nhầm, nhớ có nét ngang trên", "radical": "木", "strokes": 7}, {"char": "看", "py": "kàn", "mean": "xem, thăm", "tip": "tay 手 che trên mắt 目", "radical": "目", "strokes": 9}, {"char": "我", "py": "wǒ", "mean": "tôi", "tip": "có 戈 (vũ khí)", "radical": "戈", "strokes": 7}, {"char": "别", "py": "bié", "mean": "đừng", "tip": "bên phải là bộ đao 刂", "radical": "刂", "strokes": 7}, {"char": "客", "py": "kè", "mean": "khách", "tip": "mái nhà 宀 + 各", "radical": "宀", "strokes": 9}, {"char": "气", "py": "qì", "mean": "khí", "tip": "hơi bốc lên", "radical": "气", "strokes": 4}, {"char": "不", "py": "bù", "mean": "không", "tip": "trước thanh 4 đọc bú", "radical": "一", "strokes": 4}, {"char": "上", "py": "shàng", "mean": "trên; lên", "tip": "nét hướng lên trên", "radical": "一", "strokes": 3}, {"char": "课", "py": "kè", "mean": "bài học", "tip": "讠+ 果", "radical": "讠", "strokes": 10}, {"char": "也", "py": "yě", "mean": "cũng", "tip": "3 nét", "radical": "乚", "strokes": 3}, {"char": "没", "py": "méi", "mean": "không (có)", "tip": "氵+ 殳", "radical": "氵", "strokes": 7}, {"char": "有", "py": "yǒu", "mean": "có", "tip": "tay cầm 月", "radical": "月", "strokes": 6}, {"char": "作", "py": "zuò", "mean": "làm", "tip": "người 亻+ 乍", "radical": "亻", "strokes": 7}, {"char": "业", "py": "yè", "mean": "bài vở, nghề", "tip": "作业: bài tập", "radical": "一", "strokes": 5}, {"char": "挺", "py": "tǐng", "mean": "khá, rất", "tip": "扌+ 廷 (tíng gợi âm)", "radical": "扌", "strokes": 9}, {"char": "舒", "py": "shū", "mean": "thư thái", "tip": "舍 + 予", "radical": "舌", "strokes": 12}, {"char": "服", "py": "fú", "mean": "phục; uống thuốc", "tip": "舒服: trong 舒服 đọc nhẹ fu", "radical": "月", "strokes": 8}, {"char": "的", "py": "de", "mean": "trợ từ", "tip": "白 + 勺", "radical": "白", "strokes": 8}, {"char": "吧", "py": "ba", "mean": "trợ từ đoán, đề nghị", "tip": "口 + 巴", "radical": "口", "strokes": 7}, {"char": "个", "py": "gè", "mean": "lượng từ", "tip": "人 trên một nét sổ", "radical": "丨", "strokes": 3}, {"char": "人", "py": "rén", "mean": "người", "tip": "hình người đứng", "radical": "人", "strokes": 2}, {"char": "吃", "py": "chī", "mean": "ăn", "tip": "miệng 口 + 乞", "radical": "口", "strokes": 6}, {"char": "睡", "py": "shuì", "mean": "ngủ", "tip": "mắt 目 + 垂 (rủ xuống)", "radical": "目", "strokes": 13}, {"char": "玩", "py": "wán", "mean": "chơi", "tip": "王 + 元 (yuán gợi âm)", "radical": "王", "strokes": 8}, {"char": "无", "py": "wú", "mean": "không", "tip": "无聊: không có gì làm, chán", "radical": "无", "strokes": 4}, {"char": "聊", "py": "liáo", "mean": "tán gẫu", "tip": "tai 耳 + 卯", "radical": "耳", "strokes": 11}, {"char": "医", "py": "yī", "mean": "y, chữa bệnh", "tip": "矢 nằm trong khung 匚", "radical": "匸", "strokes": 7}, {"char": "院", "py": "yuàn", "mean": "viện", "tip": "阝+ 完 (wán gợi âm)", "radical": "阝", "strokes": 9}, {"char": "都", "py": "dōu", "mean": "đều", "tip": "者 + 阝", "radical": "阝", "strokes": 10}, {"char": "干", "py": "gàn", "mean": "làm", "tip": "3 nét", "radical": "十", "strokes": 3}, {"char": "什", "py": "shén", "mean": "(trong 什么)", "tip": "亻+ 十", "radical": "亻", "strokes": 4}, {"char": "呢", "py": "ne", "mean": "trợ từ", "tip": "口 + 尼 (ní gợi âm)", "radical": "口", "strokes": 8}, {"char": "书", "py": "shū", "mean": "sách", "tip": "4 nét", "radical": "丨", "strokes": 4}, {"char": "听", "py": "tīng", "mean": "nghe", "tip": "口 + 斤", "radical": "口", "strokes": 7}, {"char": "音", "py": "yīn", "mean": "âm thanh", "tip": "立 trên 日", "radical": "音", "strokes": 9}, {"char": "乐", "py": "yuè", "mean": "nhạc (lè: vui)", "tip": "chữ đa âm", "radical": "丿", "strokes": 5}, {"char": "觉", "py": "jiào", "mean": "giấc ngủ (jué: cảm thấy)", "tip": "睡觉 đọc jiào", "radical": "见", "strokes": 9}, {"char": "做", "py": "zuò", "mean": "làm", "tip": "亻+ 故", "radical": "亻", "strokes": 11}, {"char": "梦", "py": "mèng", "mean": "giấc mơ", "tip": "林 (rừng) trên 夕 (đêm)", "radical": "木", "strokes": 11}, {"char": "太", "py": "tài", "mean": "quá", "tip": "大 thêm một chấm", "radical": "大", "strokes": 4}, {"char": "幸", "py": "xìng", "mean": "may mắn", "tip": "土 trên, dưới gần giống 干", "radical": "干", "strokes": 8}, {"char": "福", "py": "fú", "mean": "phúc", "tip": "礻(thần linh) + 畐", "radical": "礻", "strokes": 13}, {"char": "每", "py": "měi", "mean": "mỗi", "tip": "có 母 ở dưới", "radical": "母", "strokes": 7}, {"char": "天", "py": "tiān", "mean": "trời, ngày", "tip": "trên đầu người 大", "radical": "大", "strokes": 4}, {"char": "学", "py": "xué", "mean": "học", "tip": "con 子 dưới mái", "radical": "子", "strokes": 8}, {"char": "校", "py": "xiào", "mean": "trường", "tip": "木 + 交 (jiāo gợi âm)", "radical": "木", "strokes": 10}, {"char": "背", "py": "bèi", "mean": "học thuộc; lưng", "tip": "北 trên 月 (thân thể)", "radical": "⺼", "strokes": 9}, {"char": "生", "py": "shēng", "mean": "sinh; mới, lạ", "tip": "mầm cây mọc lên", "radical": "生", "strokes": 5}, {"char": "词", "py": "cí", "mean": "từ ngữ", "tip": "讠+ 司 (sī gợi âm)", "radical": "讠", "strokes": 7}, {"char": "啦", "py": "la", "mean": "trợ từ liệt kê", "tip": "口 + 拉", "radical": "口", "strokes": 11}, {"char": "写", "py": "xiě", "mean": "viết", "tip": "冖 + 与", "radical": "冖", "strokes": 5}, {"char": "考", "py": "kǎo", "mean": "thi", "tip": "phần trên giống 老", "radical": "耂", "strokes": 6}, {"char": "试", "py": "shì", "mean": "thử", "tip": "讠+ 式 (shì gợi âm)", "radical": "讠", "strokes": 8}, {"char": "累", "py": "lèi", "mean": "mệt", "tip": "田 đè trên 糸", "radical": "糸", "strokes": 11}, {"char": "死", "py": "sǐ", "mean": "chết; cực kỳ", "tip": "歹 + 匕", "radical": "歹", "strokes": 6}, {"char": "那", "py": "nà", "mean": "kia; vậy thì", "tip": "bên phải là 阝", "radical": "阝", "strokes": 6}, {"char": "咱", "py": "zán", "mean": "chúng ta", "tip": "口 + 自", "radical": "口", "strokes": 9}, {"char": "们", "py": "men", "mean": "số nhiều", "tip": "亻+ 门", "radical": "亻", "strokes": 5}, {"char": "换", "py": "huàn", "mean": "đổi", "tip": "tay 扌+ 奂", "radical": "扌", "strokes": 10}, {"char": "住", "py": "zhù", "mean": "ở", "tip": "người 亻+ 主 (zhǔ gợi âm)", "radical": "亻", "strokes": 7}, {"char": "去", "py": "qù", "mean": "đi", "tip": "土 trên 厶", "radical": "厶", "strokes": 5}, {"char": "啊", "py": "a", "mean": "trợ từ", "tip": "口 + 阿", "radical": "口", "strokes": 10}, {"char": "过", "py": "guò", "mean": "qua", "tip": "寸 + bộ đi 辶", "radical": "辶", "strokes": 6}, {"char": "得", "py": "děi", "mean": "phải (dé, de)", "tip": "chữ đa âm", "radical": "彳", "strokes": 11}, {"char": "问", "py": "wèn", "mean": "hỏi", "tip": "miệng 口 trong cửa 门", "radical": "门", "strokes": 6}, {"char": "行", "py": "xíng", "mean": "được; đi", "tip": "hai nửa như ngã tư", "radical": "行", "strokes": 6}, {"char": "如", "py": "rú", "mean": "nếu; như", "tip": "女 + 口", "radical": "女", "strokes": 6}, {"char": "果", "py": "guǒ", "mean": "quả", "tip": "quả 田 trên cây 木", "radical": "木", "strokes": 8}, {"char": "同", "py": "tóng", "mean": "cùng", "tip": "一 và 口 trong khung", "radical": "口", "strokes": 6}, {"char": "意", "py": "yì", "mean": "ý", "tip": "âm 音 + tim 心", "radical": "心", "strokes": 13}, {"char": "话", "py": "huà", "mean": "lời nói", "tip": "讠+ 舌 (lưỡi)", "radical": "讠", "strokes": 8}, {"char": "就", "py": "jiù", "mean": "thì, liền", "tip": "京 + 尤", "radical": "尢", "strokes": 12}, {"char": "对", "py": "duì", "mean": "đúng", "tip": "又 + 寸", "radical": "寸", "strokes": 5}, {"char": "中", "py": "zhōng", "mean": "giữa", "tip": "nét sổ xuyên giữa", "radical": "丨", "strokes": 4}, {"char": "午", "py": "wǔ", "mean": "trưa", "tip": "giống 牛 nhưng không nhô đầu", "radical": "十", "strokes": 4}, {"char": "想", "py": "xiǎng", "mean": "muốn, nghĩ", "tip": "相 trên 心", "radical": "心", "strokes": 13}, {"char": "米", "py": "mǐ", "mean": "gạo", "tip": "hạt gạo toả ra", "radical": "米", "strokes": 6}, {"char": "饭", "py": "fàn", "mean": "cơm", "tip": "饣(ăn) + 反 (fǎn gợi âm)", "radical": "饣", "strokes": 7}, {"char": "炒", "py": "chǎo", "mean": "xào", "tip": "lửa 火 + 少 (shǎo gợi âm)", "radical": "火", "strokes": 8}, {"char": "菜", "py": "cài", "mean": "rau, món", "tip": "艹 + 采 (cǎi gợi âm)", "radical": "艹", "strokes": 11}, {"char": "面", "py": "miàn", "mean": "mì; mặt", "tip": "9 nét", "radical": "面", "strokes": 9}, {"char": "条", "py": "tiáo", "mean": "sợi, dải", "tip": "夂 trên 木", "radical": "木", "strokes": 7}, {"char": "还", "py": "hái", "mean": "còn (huán: trả)", "tip": "不 + 辶", "radical": "辶", "strokes": 7}, {"char": "是", "py": "shì", "mean": "là", "tip": "日 trên 疋", "radical": "日", "strokes": 9}, {"char": "饺", "py": "jiǎo", "mean": "sủi cảo", "tip": "饣+ 交 (jiāo gợi âm)", "radical": "饣", "strokes": 9}, {"char": "子", "py": "zǐ", "mean": "con; hậu tố", "tip": "饺子 đọc nhẹ zi", "radical": "子", "strokes": 3}, {"char": "麦", "py": "mài", "mean": "lúa mạch", "tip": "麦当劳: McDonald's", "radical": "麦", "strokes": 7}, {"char": "当", "py": "dāng", "mean": "làm; đang", "tip": "3 nét nhỏ trên", "radical": "⺌", "strokes": 6}, {"char": "劳", "py": "láo", "mean": "lao động", "tip": "艹 + 冖 + 力", "radical": "力", "strokes": 7}, {"char": "病", "py": "bìng", "mean": "bệnh", "tip": "bộ nạch 疒 + 丙 (bǐng)", "radical": "疒", "strokes": 10}, {"char": "身", "py": "shēn", "mean": "thân", "tip": "hình thân người", "radical": "身", "strokes": 7}, {"char": "体", "py": "tǐ", "mean": "thể", "tip": "người 亻+ 本 (gốc)", "radical": "亻", "strokes": 7}, {"char": "药", "py": "yào", "mean": "thuốc", "tip": "cỏ 艹 + 约 (yuē gợi âm)", "radical": "艹", "strokes": 9}];
+/* ============ GAME HOÁ: XP / STREAK / BADGE / CONFETTI / ÂM THANH ============ */
+const GAME = { xp:0, streak:0, bestStreak:0, level:1, badges:{} };
+const BADGES = [
+  {id:'p1', label:'📍 Vị trí từ'},{id:'p2', label:'✍️ Dịch câu'},{id:'p3', label:'✅ Đúng/Sai'},{id:'p4', label:'📄 Đọc hiểu'},
+  {id:'streak5', label:'🔥 Chuỗi 5', need:'streak5'},
+  {id:'hanzi', label:'字 Viết chữ', need:'hanziDone'}
+];
+function unlockBadge(){}
+function updateXpBar(){
+  const needed = GAME.level*50;
+  document.getElementById('xp-label').textContent = GAME.xp+' XP';
+  document.getElementById('lvl-label').textContent = 'Cấp '+GAME.level+' '+(GAME.level<3?'🌱':GAME.level<6?'🌿':'🌳');
+  document.getElementById('xp-bar').style.width = Math.min(100,(GAME.xp % needed)/needed*100)+'%';
+  document.getElementById('streak-label').textContent = 'Chuỗi đúng: '+GAME.streak;
+}
+function gainXp(n, correct){
+  if(correct){
+    GAME.streak++; GAME.bestStreak = Math.max(GAME.bestStreak,GAME.streak);
+    if(GAME.streak>=5) unlockBadge('streak5');
+  } else {
+    GAME.streak = 0;
+  }
+  GAME.xp += n;
+  const needed = GAME.level*50;
+  if(GAME.xp >= GAME.level*50 + (GAME.level-1)*0){/*noop*/}
+  while(GAME.xp >= levelThreshold(GAME.level)){ GAME.level++; showToast('🎉 Lên cấp '+GAME.level+'!','gold'); }
+  updateXpBar();
+}
+function levelThreshold(lvl){ let t=0; for(let i=1;i<=lvl;i++) t+=i*50; return t; }
+function showToast(msg, kind){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show'+(kind==='gold'?' gold':'');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>{ t.classList.remove('show'); }, 1800);
+}
+function floatPoints(x,y,text){
+  const el = document.createElement('div');
+  el.className = 'float-pts'; el.textContent = text;
+  el.style.left = x+'px'; el.style.top = y+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+/* âm thanh đơn giản bằng Web Audio API (không cần file mp3) */
+let audioCtx;
+function beep(freqs, dur){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach((f,i)=>{
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      o.connect(g); g.connect(audioCtx.destination);
+      const start = audioCtx.currentTime + i*dur;
+      g.gain.setValueAtTime(0.001,start);
+      g.gain.exponentialRampToValueAtTime(0.18,start+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,start+dur);
+      o.start(start); o.stop(start+dur);
+    });
+  }catch(e){}
+}
+function soundCorrect(){ beep([523,659,784],0.11); }
+function soundWrong(){ beep([220,180],0.14); }
+function soundLevelUp(){ beep([523,659,784,1046],0.13); }
+
+/* confetti canvas đơn giản */
+const cvs = document.getElementById('confetti-canvas');
+const ctx = cvs.getContext('2d');
+function resizeCanvas(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+const COLORS = ['#D98A80','#E0A85C','#E8B86B','#9B85C9','#4FAE82','#F0B8AE'];
+let confettiParticles = [];
+function fireConfetti(x,y,count){
+  count = count || 60;
+  x = x !== undefined ? x : cvs.width/2;
+  y = y !== undefined ? y : cvs.height/3;
+  for(let i=0;i<count;i++){
+    confettiParticles.push({
+      x, y,
+      vx:(Math.random()-0.5)*9,
+      vy:Math.random()*-9-3,
+      g:0.28,
+      size:4+Math.random()*4,
+      color:COLORS[Math.floor(Math.random()*COLORS.length)],
+      rot:Math.random()*360,
+      vr:(Math.random()-0.5)*12,
+      life:0, maxLife:70+Math.random()*30
+    });
+  }
+  if(!window._confettiLoop){ window._confettiLoop = true; requestAnimationFrame(confettiTick); }
+}
+function confettiTick(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  confettiParticles.forEach(p=>{
+    p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+    ctx.save();
+    ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0, 1 - p.life/p.maxLife);
+    ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+    ctx.restore();
+  });
+  confettiParticles = confettiParticles.filter(p=>p.life < p.maxLife);
+  if(confettiParticles.length){ requestAnimationFrame(confettiTick); }
+  else { window._confettiLoop = false; ctx.clearRect(0,0,cvs.width,cvs.height); }
+}
+function celebrate(el, points){
+  soundCorrect();
+  const rect = el.getBoundingClientRect();
+  fireConfetti(rect.left+rect.width/2, rect.top+rect.height/2, 45);
+  floatPoints(rect.left+rect.width/2, rect.top, '+'+points+' XP');
+  gainXp(points, true);
+}
+function fail(el){
+  soundWrong();
+  gainXp(0, false);
+}
+updateXpBar();
+
+/* ============ CHẾ ĐỘ TRÌNH CHIẾU ============ */
+function togglePresent(){
+  document.body.classList.toggle('present');
+  const on = document.body.classList.contains('present');
+  document.getElementById('present-toggle-desktop').classList.toggle('active', on);
+  document.getElementById('present-toggle-desktop').textContent = on ? '🖥 Đang trình chiếu' : '🖥 Chế độ trình chiếu';
+  try{ localStorage.setItem('huonghsk_present', on ? '1':'0'); }catch(e){}
+}
+document.getElementById('present-toggle-desktop').addEventListener('click', togglePresent);
+document.getElementById('present-toggle-mobile')?.addEventListener('click', togglePresent);
+try{
+  if(localStorage.getItem('huonghsk_present')==='1'){ togglePresent(); }
+}catch(e){}
+
+/* ============ TABS ============ */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ===== AUDIO ===== */
+const AUDIO_MAP={"看": [0.76, 1.44], "别客气": [2.34, 3.66], "别": [4.09, 4.83], "无聊": [5.48, 6.48], "医院": [7.13, 8.03], "做梦": [8.85, 9.82], "幸福": [10.5, 11.63], "背": [12.47, 13.08], "生词": [13.7, 15.01], "考试": [15.7, 16.74], "累": [17.67, 18.34], "死": [19.22, 20.23], "住": [21.05, 21.73], "问": [22.61, 23.29], "医生": [24.25, 25.24], "同意": [26.0, 27.0], "对了": [28.0, 28.86], "炒": [29.82, 30.79], "菜": [31.63, 32.41], "面条儿": [33.4, 34.48], "病人": [35.35, 36.38], "身体": [37.13, 38.39], "药": [39.25, 39.95], "麦当劳": [40.89, 42.21]};
+let clipTimer=null;
+const vAu=document.getElementById('audio-tuvung'), dAu=document.getElementById('audio-baikhoa');
+function stopAllAudio(){clearTimeout(clipTimer);vAu.pause();dAu.pause();if('speechSynthesis' in window)speechSynthesis.cancel();}
+function playClip(k){const e=AUDIO_MAP[k];stopAllAudio();if(!e){speak(k);return;}vAu.currentTime=e[0];vAu.play().then(()=>{clipTimer=setTimeout(()=>vAu.pause(),(e[1]-e[0])*1000);}).catch(()=>speak(k));}
+/* ============ PHÁT ÂM DỰ PHÒNG (Web Speech API - dùng khi không có audio gốc) ============ */
+function speak(text){
+  if(!('speechSynthesis' in window)){ alert('Trình duyệt không hỗ trợ phát âm.'); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  u.rate = 0.85;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+/* ============ ẨN/HIỆN PHIÊN ÂM ============ */
+function toggleVocabPinyin(){
+  const table = document.querySelector('table.vocab');
+  const btn = document.getElementById('vocab-py-toggle');
+  const hidden = table.classList.toggle('hide-py');
+  btn.textContent = hidden ? '👁 Hiện phiên âm' : '🙈 Ẩn phiên âm';
+}
+function toggleDialoguePinyin(){
+  const container = document.getElementById('dialogue-container');
+  const btn = document.getElementById('dialogue-py-toggle');
+  const hidden = container.classList.toggle('hide-py');
+  btn.textContent = hidden ? '👁 Hiện phiên âm' : '🙈 Ẩn phiên âm';
+}
+
+/* ============ TAB TỪ VỰNG ============ */
+const vocabBody = document.getElementById('vocab-body');
+VOCAB.forEach(v=>{
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><button class="btn-speak" onclick="playClip('${v.hz}')">🔊</button></td>
+    <td class="hz hanzi">${v.hz}</td>
+    <td class="pinyin">${v.py}</td>
+    <td>${v.pos?`<span class="pos">${v.pos}</span>`:''}</td>
+    <td>${v.mean}</td>`;
+  vocabBody.appendChild(tr);
+});
+const properNounBody = document.getElementById('proper-noun-body');
+PROPER_NOUNS.forEach(v=>{
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><button class="btn-speak" onclick="playClip('${v.hz}')">🔊</button></td>
+    <td class="hz hanzi">${v.hz}</td>
+    <td class="pinyin">${v.py}</td>
+    <td>${v.mean}</td>`;
+  properNounBody.appendChild(tr);
+});
+
+/* ===== BÀI KHOÁ ===== */
+const DIALOGUE=[{"who": "大卫", "hz": "玛丽，怎么样？现在好一点儿了吗？", "py": "Mǎlì, zěnmeyàng? Xiànzài hǎo yìdiǎnr le ma?", "vi": "Mary, thế nào rồi? Giờ đỡ hơn chút nào chưa?"}, {"who": "玛丽", "hz": "好一点儿了。谢谢你来看我。", "py": "Hǎo yìdiǎnr le. Xièxie nǐ lái kàn wǒ.", "vi": "Đỡ hơn chút rồi. Cảm ơn bạn đến thăm mình."}, {"who": "大卫", "hz": "别客气。不上课，也没有作业，挺舒服的吧？", "py": "Bié kèqi. Bú shàngkè, yě méiyǒu zuòyè, tǐng shūfu de ba?", "vi": "Đừng khách sáo. Không phải đi học, cũng không có bài tập, thoải mái lắm nhỉ?"}, {"who": "玛丽", "hz": "不舒服。一个人吃，一个人睡，一个人玩儿，挺无聊的。", "py": "Bù shūfu. Yí ge rén chī, yí ge rén shuì, yí ge rén wánr, tǐng wúliáo de.", "vi": "Không thoải mái. Ăn một mình, ngủ một mình, chơi một mình, chán lắm."}, {"who": "大卫", "hz": "你在医院都干什么呢？", "py": "Nǐ zài yīyuàn dōu gàn shénme ne?", "vi": "Ở bệnh viện bạn làm những gì?"}, {"who": "玛丽", "hz": "看看书，听听音乐，睡睡觉，做做梦……", "py": "Kànkan shū, tīngting yīnyuè, shuìshui jiào, zuòzuo mèng......", "vi": "Đọc sách, nghe nhạc, ngủ, mơ mộng…"}, {"who": "大卫", "hz": "你太幸福了！我每天在学校背生词啦，听写啦，做作业啦，考试啦……累死了。", "py": "Nǐ tài xìngfú le! Wǒ měi tiān zài xuéxiào bèi shēngcí la, tīngxiě la, zuò zuòyè la, kǎoshì la......lèisi le.", "vi": "Bạn sướng quá! Ngày nào mình ở trường cũng học từ mới, nghe viết, làm bài tập, thi cử… mệt chết đi được."}, {"who": "玛丽", "hz": "那咱们换换，怎么样？你来医院住，我去上课。", "py": "Nà zánmen huànhuan, zěnmeyàng? Nǐ lái yīyuàn zhù, wǒ qù shàngkè.", "vi": "Vậy chúng mình đổi chỗ nhé? Bạn đến nằm viện, mình đi học."}, {"who": "大卫", "hz": "好啊，不过你得问问医生行不行。如果医生同意的话，咱们就换。对了，你中午想吃什么？米饭、炒菜、面条儿，还是饺子？", "py": "Hǎo a, búguò nǐ děi wènwen yīshēng xíng bu xíng. Rúguǒ yīshēng tóngyì de huà, zánmen jiù huàn. Duì le, nǐ zhōngwǔ xiǎng chī shénme? Mǐfàn, chǎo cài, miàntiáor, háishi jiǎozi?", "vi": "Được thôi, nhưng bạn phải hỏi bác sĩ xem có được không. Bác sĩ đồng ý thì mình đổi. À, trưa nay bạn muốn ăn gì? Cơm, món xào, mì hay sủi cảo?"}, {"who": "玛丽", "hz": "麦当劳！我想吃麦当劳。", "py": "Màidāngláo! Wǒ xiǎng chī Màidāngláo.", "vi": "McDonald's! Mình muốn ăn McDonald's."}, {"who": "大卫", "hz": "你不是病人吗？身体不好，还得吃药，吃面条儿吧！", "py": "Nǐ bú shì bìngrén ma? Shēntǐ bù hǎo, hái děi chī yào, chī miàntiáor ba!", "vi": "Chẳng phải bạn là người bệnh sao? Người không khoẻ, còn phải uống thuốc, ăn mì đi!"}];
+const dc=document.getElementById('dialogue-container');
+dc.innerHTML=`<div class="dialogue-group"><div class="dialogue-head"><span class="dialogue-title">看病人 · Đi thăm người bệnh</span><span><button class="btn secondary" onclick="this.textContent=dc.classList.toggle('hide-vi')?'👁 Hiện nghĩa':'🙈 Ẩn nghĩa'">🙈 Ẩn nghĩa</button> <button class="btn" id="dlg-play">▶ Nghe bài khoá</button></span></div>`+DIALOGUE.map(l=>`<div class="dlg-line"><div class="dlg-avatar-wrap"><div class="dlg-avatar">${l.who==='大卫'?'🧑':'🤒'}</div><div class="dlg-who hanzi">${l.who}</div></div><div class="dlg-bubble"><div class="dlg-py">${l.py}</div><div class="dlg-hz hanzi">${l.hz}</div><div class="dlg-vi">${l.vi}</div></div></div>`).join('')+'</div>';
+const pb=document.getElementById('dlg-play');
+pb.onclick=()=>{if(dAu.paused){stopAllAudio();dAu.play().catch(()=>showToast('Chưa tìm thấy baikhoa20.mp3'));}else dAu.pause();};
+dAu.onplay=()=>pb.textContent='⏸ Tạm dừng';
+dAu.onpause=dAu.onended=()=>pb.textContent='▶ Nghe bài khoá';
+
+/* ============ TAB NGỮ PHÁP ============ */
+const GRAMMAR_POINTS=[{"title": "别 — đừng", "key": "(S) + 别 + động từ / cụm động từ", "keyPy": "", "forms": [{"label": "Ví dụ", "examples": [{"hz": "你别走。", "py": "Nǐ bié zǒu.", "vi": "Bạn đừng đi."}, {"hz": "别看电视。", "py": "Bié kàn diànshì.", "vi": "Đừng xem tivi."}, {"hz": "别客气。", "py": "Bié kèqi.", "vi": "Đừng khách sáo."}]}], "note": "Dùng để khuyên hoặc yêu cầu người nghe không làm việc gì."}, {"title": "Tính từ + 死了", "key": "(S) + tính từ + 死了", "keyPy": "", "forms": [{"label": "Ví dụ", "examples": [{"hz": "我累死了！", "py": "Wǒ lèisǐ le!", "vi": "Mình mệt chết đi được!"}, {"hz": "挤死了！", "py": "Jǐsǐ le!", "vi": "Chật chết đi được!"}, {"hz": "冷死了！", "py": "Lěngsǐ le!", "vi": "Lạnh chết đi được!"}]}], "note": "Nhấn mạnh mức độ rất cao (… chết đi được). 死了 ở đây không mang nghĩa đen."}];
+const grammarContainer = document.getElementById('grammar-container');
+GRAMMAR_POINTS.forEach((gp, idx)=>{
+  const div = document.createElement('div');
+  div.className = 'grammar-point';
+  const formsHtml = gp.forms.map(f=>{
+    const exHtml = f.examples.map((e,i)=>{
+      if(e.arrow){
+        return `<li><span class="gp-ex-num">${i+1}.</span>
+          <span><span class="gp-ex-hz hanzi">${e.hz}</span></span>
+          <span class="gp-ex-arrow">→</span>
+          <span><span class="gp-ex-hz hanzi">${e.hz2}</span> <span class="gp-ex-py">${e.py2}</span></span>
+          <button class="btn-speak" style="width:26px;height:26px;font-size:.75rem;" onclick="playClip('${e.hz2.replace(/'/g,"\\'")}')">🔊</button>
+          <span style="color:var(--gray);font-size:.82rem;">${e.vi}</span></li>`;
+      }
+      return `<li><span class="gp-ex-num">${i+1}.</span>
+        <span class="gp-ex-hz hanzi">${e.hz}</span>
+        <span class="gp-ex-py">${e.py}</span>
+        <button class="btn-speak" style="width:26px;height:26px;font-size:.75rem;" onclick="playClip('${e.hz.replace(/'/g,"\\'")}')">🔊</button>
+        <span style="color:var(--gray);font-size:.82rem;">${e.vi}</span></li>`;
+    }).join('');
+    return `<div class="gp-form"><div class="gp-label">${f.label}</div><ul class="gp-ex-list">${exHtml}</ul></div>`;
+  }).join('');
+  div.innerHTML = `
+    <div class="gp-title"><span class="gp-num">${idx+1}</span>${gp.title}</div>
+    <div class="gp-key hanzi">${gp.key} <span class="pinyin" style="font-size:.85rem;">${gp.keyPy}</span></div>
+    ${formsHtml}
+    ${gp.note ? `<div class="gp-note">${gp.note}</div>` : ''}
+  `;
+  grammarContainer.appendChild(div);
+});
+
+/* ============ TAB FLASHCARD ============ */
+const fcList = VOCAB.slice();
+let fcIndex = 0;
+const fcKnownSet = new Set();
+const fcCard = document.getElementById('flashcard');
+function renderFC(){
+  const v = fcList[fcIndex];
+  document.getElementById('fc-hz').textContent = v.hz;
+  document.getElementById('fc-pinyin').textContent = v.py;
+  document.getElementById('fc-mean').textContent = v.mean;
+  document.getElementById('fc-progress').textContent = (fcIndex+1)+' / '+fcList.length;
+  fcCard.classList.remove('flipped');
+}
+function flipCard(){ fcCard.classList.toggle('flipped'); }
+function fcNext(){ fcIndex = (fcIndex+1)%fcList.length; renderFC(); }
+function fcPrev(){ fcIndex = (fcIndex-1+fcList.length)%fcList.length; renderFC(); }
+function fcKnown(yes){
+  if(yes && !fcKnownSet.has(fcIndex)){
+    fcKnownSet.add(fcIndex);
+    document.getElementById('fc-known-count').textContent = fcKnownSet.size;
+    celebrate(fcCard, 2);
+    if(fcKnownSet.size === fcList.length){ showToast('⭐ Thuộc hết từ vựng Bài 20!','gold'); fireConfetti(); }
+  } else if(!yes){
+    fcKnownSet.delete(fcIndex);
+    document.getElementById('fc-known-count').textContent = fcKnownSet.size;
+  }
+  fcNext();
+}
+fcCard.addEventListener('click', flipCard);
+function shuffleInPlace(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fcShuffle(){
+  const known=new Set([...fcKnownSet].map(i=>fcList[i]));
+  shuffleInPlace(fcList); fcKnownSet.clear();
+  fcList.forEach((v,i)=>{if(known.has(v))fcKnownSet.add(i);});
+  fcIndex=0; renderFC();
+}
+let tyList=VOCAB.slice(), tyIdx=0; const tyDone=new Set();
+const tyInput=document.getElementById('ty-input'), tyRes=document.getElementById('ty-result');
+function tyRender(){
+  document.getElementById('ty-progress').textContent=(tyIdx+1)+' / '+tyList.length;
+  document.getElementById('ty-mean').textContent=tyList[tyIdx].mean;
+  tyInput.value=''; tyRes.innerHTML='';
+  tyInput.readOnly=false; tyInput.className='hanzi';
+}
+function tyAnswer(){const v=tyList[tyIdx];return `<span class="hanzi">${v.hz}</span> <span class="pinyin">${v.py}</span>`;}
+function tyLock(cls){tyInput.readOnly=true;tyInput.className='hanzi '+cls;tyInput.focus();}
+function tyCheck(){
+  if(tyInput.readOnly) return;
+  const v=tyList[tyIdx], t=tyInput.value.replace(/[\s。！？!?.,，]/g,'');
+  if(!t) return;
+  const hint='<br><small>Bấm Space hoặc Enter để sang từ tiếp theo</small>';
+  if(t===v.hz || (v.hz==='面条儿'&&t==='面条')){
+    tyLock('ok');
+    tyRes.innerHTML='<span class="result-ok">✔ Đúng!</span> '+tyAnswer()+hint;
+    if(!tyDone.has(v.hz)){tyDone.add(v.hz);document.getElementById('ty-score').textContent=tyDone.size;celebrate(tyInput,2);}
+  }else{
+    tyLock('bad');
+    tyRes.innerHTML='<span class="result-bad">✘ Sai. Đáp án đúng:</span> '+tyAnswer()+hint;
+    fail(tyInput);
+  }
+}
+function tyShow(){if(tyInput.readOnly)return;tyLock('');tyRes.innerHTML=tyAnswer();}
+function tyNext(){tyIdx=(tyIdx+1)%tyList.length;tyRender();tyInput.focus();}
+function tyShuffle(){shuffleInPlace(tyList);tyIdx=0;tyRender();}
+tyInput.addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229) return; // đang gõ pinyin: Space/Enter để chọn chữ
+  if(e.key!=='Enter'&&e.key!==' ') return;
+  e.preventDefault();
+  if(e.repeat) return;
+  if(tyInput.readOnly) tyNext();
+  else if(e.key==='Enter') tyCheck();
+});
+function fcMode(typing){
+  document.getElementById('type-box').hidden=!typing;
+  document.getElementById('fc-box').hidden=typing;
+  document.getElementById('sub-type').classList.toggle('secondary',!typing);
+  document.getElementById('sub-fc').classList.toggle('secondary',typing);
+}
+tyRender();
+renderFC();
+
+/* ===== BÀI TẬP ===== */
+const P1=[["A 他不知道 B 吃了 C 少个面包 D。", "多", "C"], ["A 你们不是 B 喝两瓶啤酒吗？C 怎么现在还要 D 喝？", "刚", "B"], ["A 那件事他 B 知道了，C 你不用跟他 D 说了。", "已经", "B"], ["他今年 A 十七岁 B，为什么 C 会 D 开汽车？", "才", "A"], ["五年前，A 我们 B 早 C 在中国 D 认识了。", "就", "C"], ["春天 A 来 B，天气 C 也好 D 起来了。", "了", "B"], ["A 下这么大的雨，B 你为什么 C 要 D 出去呢？", "还", "C"], ["A 你 B 说了，我现在什么都不 C 想 D 听。", "别", "B"], ["昨天我们 A 玩了一个上午，回家 B 的时候 C 累 D 了。", "死", "D"], ["请你以后 A 别 B 再问我这么 C 的问题了 D。", "无聊", "C"]],P2=[["Câu hỏi bạn hỏi khó quá, tôi không biết phải trả lời thế nào.", "你问的问题太难了，我不知道怎么回答。"], ["Ngày nào tôi cũng phải học thuộc rất nhiều từ mới, mệt chết đi được.", "我每天都得背很多生词，累死了。"], ["Tôi sống ở Hà Nội, nhưng bố mẹ tôi không sống ở Hà Nội.", "我住在河内，可是我爸爸妈妈不住在河内。"], ["Anh ấy là bác sĩ, đương nhiên phải làm việc ở bệnh viện rồi.", "他是医生，当然得在医院工作了。"], ["Sức khỏe của tôi cứ mãi không được tốt, mai tôi muốn đến bệnh viện khám bệnh.", "我的身体一直不太好，明天我想去医院看病。"]],P3=[["他病了好几个月了，可一直没好起来。", "他的病已经好了。", 0], ["这个生词太难了，我怎么也背不好。", "这个生词他已经背好了。", 0], ["那个电影有什么可看的，无聊死了。", "说话人不喜欢那个电影。", 1], ["我知道我自己的错了，你别再生气了。", "说话人正在生气。", 0], ["还没考试他就每天在家背生词、做练习了。", "他现在正在考试。", 0], ["他的病还没好，医生说还要住几天医院。", "他还没出院。", 1], ["你的主意很好，我同意。", "说话人没有反对他的意见。", 1], ["家里没有菜了，我想到超市买一点儿，你去吗？", "说话人问他想吃什么菜。", 0], ["你身体不好，要多吃水果、蔬菜，不要天天喝酒。", "说话人天天喝酒。", 0], ["我的宿舍房间有点儿小，我想到别的地方住。", "说话人不喜欢现在的房子。", 1]],TF=[["大卫是“我”的同屋。", 1], ["“我”的身体一直很好。", 0], ["“我”喜欢早睡早起。", 0], ["上个星期“我”住院了。", 0], ["“我”常常生病。", 1], ["“我”常生病是因为“我”不常锻炼身体。", 1], ["“我”喜欢吃一些对身体不好的食品。", 0], ["“我”决定以后每天都锻炼身体。", 1], ["“我”正在学打太极拳。", 1], ["“我”觉得太极拳没有意思。", 0]],QA=[["大卫每天都做什么？吃什么？喝什么？", "大卫每天都早起锻炼身体，吃很多蔬菜，喝很多水。"], ["医生说“我”为什么一直生病？", "医生说那是因为“我”不常锻炼身体，喝的东西都是对身体不好的饮料。"], ["“我”喜欢喝什么饮料？", "“我”每天都喝啤酒、咖啡、可乐。"], ["以前“我”喜欢什么运动？", "以前“我”什么运动都不喜欢（游泳、跑步、跳舞都不喜欢），觉得那些运动很无聊。"], ["“我”正在学习什么？", "“我”正在学习打太极拳。"]];
+let score=0,max=0; const done={},need={p1:P1.length,p2:P2.length,p3:P3.length,p4:TF.length+QA.length};
+function mark(part,ok,el){if(ok){score++;celebrate(el,2);}else fail(el);document.getElementById('total-score').textContent=score;done[part]=(done[part]||0)+1;if(done[part]===need[part])unlockBadge(part);}
+const E1=["<span class=\"hanzi\">他不知道吃了多少个面包。</span><br>Anh ấy không biết mình đã ăn bao nhiêu cái bánh mì.", "<span class=\"hanzi\">你们不是刚喝两瓶啤酒吗？怎么现在还要喝？</span><br>Chẳng phải các bạn vừa mới uống hai chai bia sao? Sao bây giờ còn muốn uống nữa?", "<span class=\"hanzi\">那件事他已经知道了，你不用跟他说了。</span><br>Chuyện đó anh ấy đã biết rồi, bạn không cần nói với anh ấy nữa.", "<span class=\"hanzi\">他今年才十七岁，为什么会开汽车？</span><br>Cậu ấy năm nay mới 17 tuổi, sao lại biết lái ô tô?", "<span class=\"hanzi\">五年前，我们早就在中国认识了。</span><br>Năm năm trước, chúng tôi đã quen nhau ở Trung Quốc từ lâu rồi.", "<span class=\"hanzi\">春天来了，天气也好起来了。</span><br>Mùa xuân đến rồi, thời tiết cũng đẹp lên rồi.", "<span class=\"hanzi\">下这么大的雨，你为什么还要出去呢？</span><br>Mưa to thế này, sao bạn vẫn còn muốn ra ngoài?", "<span class=\"hanzi\">你别说了，我现在什么都不想听。</span><br>Bạn đừng nói nữa, bây giờ tôi không muốn nghe gì cả.", "<span class=\"hanzi\">昨天我们玩了一个上午，回家的时候累死了。</span><br>Hôm qua chúng tôi chơi cả buổi sáng, lúc về nhà mệt chết đi được.", "<span class=\"hanzi\">请你以后别再问我这么无聊的问题了。</span><br>Xin bạn sau này đừng hỏi tôi câu hỏi vô vị như thế nữa."],E3=["Anh ấy bệnh mấy tháng trời rồi mà mãi vẫn chưa khỏi.<br>★ Bệnh của anh ấy đã khỏi rồi.", "Từ mới này khó quá, tôi học kiểu gì cũng không thuộc được.<br>★ Từ mới này anh ấy đã học thuộc rồi.", "Bộ phim đó có gì đáng xem đâu, chán chết đi được.<br>★ Người nói không thích bộ phim đó.", "Tôi biết lỗi của mình rồi, bạn đừng giận nữa.<br>★ Người nói đang tức giận.", "Còn chưa thi mà ngày nào cậu ấy cũng ở nhà học từ mới, làm bài tập.<br>★ Bây giờ cậu ấy đang thi.", "Bệnh của anh ấy chưa khỏi, bác sĩ bảo còn phải nằm viện mấy ngày nữa.<br>★ Anh ấy chưa ra viện.", "Ý kiến của bạn rất hay, tôi đồng ý.<br>★ Người nói không phản đối ý kiến của người kia.", "Nhà hết thức ăn rồi, tôi định đi siêu thị mua một ít, bạn đi không?<br>★ Người nói hỏi người kia muốn ăn món gì.", "Sức khoẻ bạn không tốt, phải ăn nhiều hoa quả, rau, đừng ngày nào cũng uống rượu.<br>★ Người nói ngày nào cũng uống rượu.", "Phòng ký túc xá của tôi hơi nhỏ, tôi muốn chuyển ra chỗ khác ở.<br>★ Người nói không thích chỗ ở hiện tại."],E4=["David là bạn cùng phòng của “tôi”.", "Sức khoẻ của “tôi” luôn rất tốt.", "“Tôi” thích ngủ sớm dậy sớm.", "Tuần trước “tôi” nằm viện.", "“Tôi” thường xuyên bị ốm.", "“Tôi” hay ốm là do không thường xuyên rèn luyện thân thể.", "“Tôi” thích ăn một số đồ ăn không tốt cho sức khoẻ.", "“Tôi” quyết định từ nay ngày nào cũng rèn luyện thân thể.", "“Tôi” đang học đánh Thái cực quyền.", "“Tôi” thấy Thái cực quyền chẳng thú vị gì."];
+function mc(part,html,opts,ans,vi){max++;const d=document.createElement('div');d.className='q';d.innerHTML=html+'<div class="mc-options">'+opts.map(o=>`<button class="mc-opt">${o}</button>`).join('')+'</div><div class="reveal-box">🇻🇳 '+vi+'</div>';document.getElementById(part).appendChild(d);
+ const bs=d.querySelectorAll('.mc-opt');bs.forEach((b,i)=>b.onclick=()=>{d.querySelector('.reveal-box').classList.add('show');bs.forEach((x,k)=>{x.disabled=true;x.classList.add(k===ans?'ok':'dim');});b.classList.remove('dim');if(i!==ans)b.classList.add('bad');mark(part,i===ans,b);});}
+function open_(part,q,a){max++;const d=document.createElement('div');d.className='q';d.innerHTML=`${q}<textarea class="ans hanzi" placeholder="Viết bằng tiếng Trung…"></textarea><button class="btn secondary">👁 Đáp án</button><div class="reveal-box hanzi">${a}</div> <span class="self-grade"><button class="btn-mini yes">✔ Đúng</button><button class="btn-mini no">✘ Chưa đúng</button></span>`;document.getElementById(part).appendChild(d);
+ const g=d.querySelector('.self-grade');d.querySelector('.btn').onclick=()=>{d.querySelector('.reveal-box').classList.add('show');if(!g.dataset.done)g.classList.add('show');};
+ g.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{g.dataset.done=1;g.classList.remove('show');mark(part,i===0,d);});}
+P1.forEach((q,i)=>mc('p1',`<div class="hanzi">${i+1}. ${q[0]} <b>（${q[1]}）</b></div>`,['A','B','C','D'],'ABCD'.indexOf(q[2]),E1[i]));
+P2.forEach((q,i)=>open_('p2',`<div>${i+1}. ${q[0]}</div>`,q[1]));
+P3.forEach((q,i)=>mc('p3',`<div class="hanzi">${i+1}. ${q[0]}<br>★ ${q[1]}</div>`,['✓ Đúng','✗ Sai'],q[2]?0:1,E3[i]));
+document.getElementById('p4').insertAdjacentHTML('beforeend','<h3>1. 判断对错 · Đúng / Sai</h3>');
+TF.forEach((q,i)=>mc('p4',`<div class="hanzi">${i+1}. ${q[0]}</div>`,['✓ Đúng','✗ Sai'],q[1]?0:1,E4[i]));
+document.getElementById('p4').insertAdjacentHTML('beforeend','<h3>2. 回答问题 · Trả lời câu hỏi</h3>');
+QA.forEach((q,i)=>open_('p4',`<div class="hanzi">${i+1}. ${q[0]}</div>`,q[1]));
+document.getElementById('total-max').textContent=max;
+document.querySelectorAll('.ex-nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.ex-nav button').forEach(x=>x.classList.toggle('secondary',x!==b));document.querySelectorAll('.ex-part').forEach(p=>p.hidden=p.id!=='p'+b.dataset.p);});
+
+/* ============ TAB CHỮ HÁN (Hanzi Writer) ============ */
+let hanziWriterInstance = null;
+let currentHanziIdx = 0;
+
+const hzPicker = document.getElementById('hz-picker');
+HANZI_LIST.forEach((h,idx)=>{
+  const chip = document.createElement('div');
+  chip.className = 'hz-chip hanzi' + (idx===0?' active':'');
+  chip.textContent = h.char;
+  chip.onclick = ()=>selectHanzi(idx);
+  hzPicker.appendChild(chip);
+});
+
+function loadHanziWriterScript(cb){
+  if(window.HanziWriter){ cb(); return; }
+  const sources = [
+    'https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js',
+    'https://unpkg.com/hanzi-writer@3/dist/hanzi-writer.min.js'
+  ];
+  let i=0;
+  function tryLoad(){
+    if(i>=sources.length){ document.getElementById('hanzi-target').innerHTML = '<div class="locked-msg">Không tải được thư viện Hanzi Writer (kiểm tra kết nối mạng).</div>'; return; }
+    const s = document.createElement('script');
+    s.src = sources[i];
+    s.onload = cb;
+    s.onerror = ()=>{ i++; tryLoad(); };
+    document.head.appendChild(s);
+  }
+  tryLoad();
+}
+
+function selectHanzi(idx){
+  currentHanziIdx = idx;
+  document.querySelectorAll('.hz-chip').forEach((c,i)=>c.classList.toggle('active', i===idx));
+  const h = HANZI_LIST[idx];
+  document.getElementById('hz-pinyin').textContent = h.py;
+  document.getElementById('hz-radical').textContent = h.radical;
+  document.getElementById('hz-strokes').textContent = h.strokes;
+  document.getElementById('hz-mean').textContent = h.mean;
+  document.getElementById('hz-tip').textContent = h.tip;
+  drawHanzi(h.char);
+}
+
+function drawHanzi(char){
+  const target = document.getElementById('hanzi-target');
+  target.innerHTML = '';
+  loadHanziWriterScript(()=>{
+    try{
+      hanziWriterInstance = HanziWriter.create('hanzi-target', char, {
+        width: 260, height: 260,
+        padding: 12,
+        strokeColor: '#B35D52',
+        radicalColor: '#D98A80',
+        showOutline: true,
+        strokeAnimationSpeed: 1,
+        delayBetweenStrokes: 200
+      });
+    }catch(e){
+      target.innerHTML = '<div class="locked-msg">Không tải được nét chữ "'+char+'".</div>';
+    }
+  });
+}
+function hzAnimate(){ if(hanziWriterInstance) hanziWriterInstance.animateCharacter(); }
+function hzQuiz(){
+  if(!hanziWriterInstance) return;
+  hanziWriterInstance.quiz({
+    onComplete: (summary)=>{
+      const target = document.getElementById('hanzi-target');
+      celebrate(target, 5);
+      unlockBadge('hanzi');
+      showToast('字 Viết đúng chữ '+HANZI_LIST[currentHanziIdx].char+'!','gold');
+    }
+  });
+}
+function hzOutline(){
+  if(!hanziWriterInstance) return;
+  hanziWriterInstance.hideCharacter();
+  hanziWriterInstance.showOutline();
+}
+// khởi tạo chữ đầu tiên
+selectHanzi(0);
+</script>
+</body>
+</html>
